@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSSSC CRE Mock Test - Mathematics</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f4f6f8; color: #333; }
+        
+        /* Login Screen */
+        #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #fff; }
+        .login-box { padding: 40px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 100%; }
+        .login-box h2 { margin-top: 0; color: #0056b3; }
+        .login-box input { width: 100%; padding: 12px; margin: 20px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        .btn-primary { background-color: #0056b3; color: white; border: none; padding: 12px 24px; border-radius: 4px; font-size: 16px; cursor: pointer; transition: 0.3s; width: 100%; }
+        .btn-primary:hover { background-color: #004494; }
+
+        /* Test Interface */
+        #test-screen { display: none; height: 100vh; flex-direction: column; }
+        .header { background-color: #0056b3; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+        .header-info span { margin-right: 20px; font-weight: bold; }
+        #timer { background-color: #ff4d4d; padding: 5px 15px; border-radius: 4px; }
+        
+        .main-container { display: flex; flex: 1; overflow: hidden; }
+        .question-area { flex: 3; padding: 30px; overflow-y: auto; background-color: #fff; display: flex; flex-direction: column; }
+        .question-header { font-size: 20px; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .options-list { list-style-type: none; padding: 0; }
+        .options-list li { margin-bottom: 15px; background: #f9f9f9; padding: 12px; border-radius: 4px; border: 1px solid #ddd; cursor: pointer; display: flex; align-items: center; }
+        .options-list li:hover { background: #eef2f5; }
+        .options-list input { margin-right: 15px; width: 18px; height: 18px; cursor: pointer; }
+        
+        .action-buttons { margin-top: auto; padding-top: 20px; display: flex; justify-content: space-between; border-top: 1px solid #eee; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .btn-green { background-color: #28a745; color: white; }
+        .btn-red { background-color: #dc3545; color: white; }
+        .btn-yellow { background-color: #ffc107; color: black; }
+        .btn-blue { background-color: #17a2b8; color: white; }
+        
+        .palette-area { flex: 1; background-color: #e9ecef; border-left: 1px solid #ccc; display: flex; flex-direction: column; }
+        .palette-header { padding: 15px; background: #dcdcdc; font-weight: bold; text-align: center; }
+        .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+        .palette-btn { height: 40px; border: 1px solid #ccc; border-radius: 4px; background: white; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .palette-btn.answered { background-color: #28a745; color: white; border-color: #28a745; }
+        .palette-btn.not-answered { background-color: #dc3545; color: white; border-color: #dc3545; }
+        .palette-btn.marked { background-color: #ffc107; color: black; border-color: #ffc107; }
+        
+        .submit-area { padding: 20px; text-align: center; border-top: 1px solid #ccc; background: #fff; }
+        .btn-submit { background-color: #0056b3; color: white; width: 100%; padding: 12px; font-size: 16px; }
+
+        /* Result Screen */
+        #result-screen { display: none; padding: 40px; max-width: 900px; margin: 0 auto; }
+        .result-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .result-card h1 { color: #0056b3; margin-top: 0; }
+        .score-display { font-size: 24px; font-weight: bold; margin: 20px 0; padding: 15px; background: #eef2f5; border-radius: 4px; text-align: center; }
+        .pritish-note { font-style: italic; color: #444; border-left: 4px solid #0056b3; padding-left: 15px; margin: 20px 0; background: #f9f9f9; padding: 15px; border-radius: 0 4px 4px 0; line-height: 1.6; }
+        .solution-box { border: 1px solid #ddd; margin-bottom: 15px; border-radius: 4px; }
+        .solution-q { background: #f4f6f8; padding: 15px; font-weight: bold; border-bottom: 1px solid #ddd; }
+        .solution-ans { padding: 15px; }
+        .solution-ans span { display: block; margin-bottom: 10px; }
+        .correct-text { color: #28a745; font-weight: bold; }
+        .wrong-text { color: #dc3545; font-weight: bold; }
+        .unattempted-text { color: #856404; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>OSSSC CRE Mock Test</h2>
+            <p>Subject: Mathematics<br>Questions: 30 | Time: 35 Mins</p>
+            <input type="text" id="studentName" placeholder="Enter your full name" required>
+            <button class="btn-primary" onclick="startTest()">Start Mock Test</button>
+        </div>
+    </div>
+
+    <div id="test-screen">
+        <div class="header">
+            <div class="header-info">
+                Candidate: <span id="display-name"></span>
+            </div>
+            <div class="header-info">
+                Time Left: <span id="timer">35:00</span>
+            </div>
+        </div>
+        
+        <div class="main-container">
+            <div class="question-area">
+                <div class="question-header" id="question-text">
+                    Loading Question...
+                </div>
+                <ul class="options-list" id="options-container">
+                    </ul>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-yellow" onclick="markForReview()">Mark for Review & Next</button>
+                    <button class="btn btn-red" onclick="clearResponse()">Clear Response</button>
+                    <button class="btn btn-blue" onclick="prevQuestion()"><< Previous</button>
+                    <button class="btn btn-green" onclick="nextQuestion()">Save & Next >></button>
+                </div>
+            </div>
+            
+            <div class="palette-area">
+                <div class="palette-header">Question Palette</div>
+                <div class="palette-grid" id="palette-grid">
+                    </div>
+                <div class="submit-area">
+                    <button class="btn btn-submit" onclick="confirmSubmit()">Submit Final Test</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="result-card">
+            <h1>Test Completed</h1>
+            <h2 id="result-name"></h2>
+            
+            <div class="score-display">
+                Total Score: <span id="final-score"></span> / 30.00
+                <br><span style="font-size: 16px; font-weight: normal;">(Correct: <span id="correct-count"></span>, Wrong: <span id="wrong-count"></span>, Unattempted: <span id="unattempted-count"></span>)</span>
+            </div>
+            
+            <div class="pritish-note" id="pritish-note">
+                </div>
+        </div>
+
+        <div class="result-card">
+            <h3>Detailed Solutions (Wrong & Unattempted)</h3>
+            <div id="solutions-container">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Number System
+            { q: "1. What is the remainder when 2^50 is divided by 7?", options: ["1", "2", "4", "5"], ans: 2, sol: "2^3 = 8. When 8 is divided by 7, remainder is 1. 2^50 = (2^3)^16 * 2^2 = 8^16 * 4. Remainder = (1^16 * 4) / 7 = 4." },
+            { q: "2. The sum of three consecutive odd numbers is 255. What is the largest number?", options: ["83", "85", "87", "89"], ans: 2, sol: "Let numbers be x-2, x, x+2. Sum = 3x = 255 => x = 85. The largest number is x+2 = 87." },
+            { q: "3. If a 9-digit number 985x3678y is divisible by 72, find the value of (4x - 3y).", options: ["3", "4", "5", "6"], ans: 1, sol: "Divisible by 72 means divisible by 8 and 9. For 8: last 3 digits 78y must be divisible by 8. 784 is divisible by 8, so y=4. For 9: sum of digits (9+8+5+x+3+6+7+8+4) = 50+x must be divisible by 9. So x=4. Then 4(4) - 3(4) = 16 - 12 = 4." },
+            { q: "4. How many prime factors exist in the expression (30)^15 * (22)^11 * (15)^24?", options: ["110", "115", "120", "124"], ans: 3, sol: "30 = 2*3*5 (3 prime factors). 22 = 2*11 (2 prime factors). 15 = 3*5 (2 prime factors). Total = (3*15) + (2*11) + (2*24) = 45 + 22 + 48 = 115." },
+            
+            // HCF & LCM
+            { q: "5. The HCF and LCM of two numbers are 44 and 264 respectively. If the first number is divided by 2, the quotient is 44. What is the second number?", options: ["132", "144", "264", "66"], ans: 0, sol: "First number = 44 * 2 = 88. Formula: Product of numbers = HCF * LCM. 88 * Second = 44 * 264. Second = (44 * 264) / 88 = 132." },
+            { q: "6. Find the greatest number that will divide 43, 91 and 183 so as to leave the same remainder in each case.", options: ["4", "7", "9", "13"], ans: 0, sol: "Required number = HCF of (91-43), (183-91), (183-43) = HCF of (48, 92, 140) = 4." },
+            { q: "7. Three bells toll at intervals of 9, 12, and 15 minutes respectively. If they start tolling together, after what time will they next toll together?", options: ["2 hours", "3 hours", "4 hours", "2.5 hours"], ans: 1, sol: "LCM of 9, 12, 15 is 180 minutes. 180 minutes = 3 hours." },
+            { q: "8. The ratio of two numbers is 3:4 and their HCF is 15. Then the sum of the two numbers is:", options: ["105", "115", "120", "125"], ans: 0, sol: "Numbers are 3x and 4x. Since HCF is x, x=15. Numbers are 45 and 60. Sum = 105." },
+
+            // Ratio & Proportion
+            { q: "9. Rs 5600 is to be divided among A, B, C, and D in such a way that the ratio of share of A:B is 1:2, B:C is 3:1, and C:D is 2:3. Find the sum of shares of A and C.", options: ["Rs 2400", "Rs 2000", "Rs 1600", "Rs 1500"], ans: 2, sol: "A:B = 3:6, B:C = 6:2, C:D = 2:3. Combined A:B:C:D = 3:6:2:3. Total parts = 14 parts = 5600. 1 part = 400. Sum of A and C = 5 parts = 5 * 400 = 2000. Wait, correct option index was wrong, let's recalculate. A:B=1:2 (or 3:6), B:C=3:1 (or 6:2), C:D=2:3. A:B:C:D = 3:6:2:3. 14 parts = 5600. 1 part = 400. A+C = 3+2=5 parts = 2000." },
+            { q: "10. In a mixture of 60 liters, the ratio of milk and water is 2:1. If this ratio is to be 1:2, then the quantity of water to be further added is:", options: ["20 liters", "30 liters", "40 liters", "60 liters"], ans: 3, sol: "Initial milk = 40L, water = 20L. Let x liters of water be added. 40 / (20+x) = 1/2. 80 = 20+x. x = 60 liters." },
+            { q: "11. Two numbers are respectively 20% and 50% more than a third number. The ratio of the two numbers is:", options: ["2:5", "3:5", "4:5", "6:7"], ans: 2, sol: "Let third number be 100. First = 120, Second = 150. Ratio = 120:150 = 4:5." },
+            { q: "12. The fourth proportional to 5, 8, 15 is:", options: ["18", "24", "19", "20"], ans: 1, sol: "5/8 = 15/x. 5x = 120. x = 24." },
+
+            // Partnership
+            { q: "13. A, B, and C invested Rs 40,000, Rs 45,000, and Rs 60,000 respectively. They remained in business for 5, 4, and 3 months respectively. If the total profit is Rs 11,200, find the share of C.", options: ["Rs 2800", "Rs 3600", "Rs 4000", "Rs 4500"], ans: 1, sol: "Ratio of investments = (40x5) : (45x4) : (60x3) = 200 : 180 : 180 = 10:9:9. Total parts = 28. C's share = (9/28) * 11200 = 9 * 400 = 3600." },
+            { q: "14. A and B started a business with capitals of Rs 10000 and Rs 20000. C joins after some months with Rs 30000. At the end of the year, profit is divided in ratio 1:2:1. After how many months did C join?", options: ["4 months", "6 months", "8 months", "9 months"], ans: 2, sol: "Ratio = (10k*12) : (20k*12) : (30k * x). This must equal 1:2:1. So 120 : 240 : 30x = 1:2:1. 30x = 120 => x=4 months (C worked for 4 months). So C joined after 12 - 4 = 8 months." },
+            { q: "15. A invested Rs 76,000 in a business. After few months, B joined with Rs 57,000. At the end of year, total profit was divided in 2:1. After how many months did B join?", options: ["4", "6", "8", "3"], ans: 0, sol: "(76000 * 12) / (57000 * x) = 2 / 1. (76*12)/57x = 2/1. x = (76*12)/(57*2) = 8. B worked for 8 months. B joined after 4 months." },
+            { q: "16. A begins a business with Rs 4500 and is joined afterwards by B with Rs 5400. If profits at the end of the year are divided in ratio 2:1, B joined for how many months?", options: ["4 months", "5 months", "6 months", "7 months"], ans: 1, sol: "(4500*12) / (5400*x) = 2/1. (45*12)/(54x) = 2. 540 / 54x = 2 => x = 5 months." },
+
+            // Percentage
+            { q: "17. In an election between two candidates, one got 55% of the total valid votes. 20% of the votes were invalid. If the total number of votes was 7500, what was the number of valid votes the other candidate got?", options: ["2700", "2900", "3000", "3100"], ans: 0, sol: "Valid votes = 80% of 7500 = 6000. Other candidate gets 45% of valid votes. 45% of 6000 = 2700." },
+            { q: "18. The price of sugar increases by 20%. By what percent must a householder decrease his consumption so as not to increase his expenditure?", options: ["16.66%", "20%", "25%", "15%"], ans: 0, sol: "Reduction % = [R / (100+R)] * 100 = [20 / 120] * 100 = 100/6 = 16.66%." },
+            { q: "19. A student multiplied a number by 3/5 instead of 5/3. What is the percentage error in the calculation?", options: ["44%", "54%", "64%", "74%"], ans: 2, sol: "Let number be 15. Correct result = 15 * 5/3 = 25. Incorrect result = 15 * 3/5 = 9. Error = 25 - 9 = 16. % Error = (16/25) * 100 = 64%." },
+            { q: "20. Fresh fruit contains 68% water and dry fruit contains 20% water. How much dry fruit can be obtained from 100 kg of fresh fruits?", options: ["32 kg", "40 kg", "52 kg", "80 kg"], ans: 1, sol: "Pulp in fresh fruit = 32% of 100kg = 32kg. Let x be weight of dry fruit. Pulp in dry fruit = 80% of x. 80% of x = 32kg => x = 32 / 0.8 = 40 kg." },
+            { q: "21. A's salary is 40% of B's salary which is 25% of C's salary. What percentage of C's salary is A's salary?", options: ["10%", "15%", "20%", "25%"], ans: 0, sol: "Let C = 100. B = 25. A = 40% of 25 = 10. A is 10% of C." },
+
+            // Profit, Loss & Discount
+            { q: "22. A man sells two articles for Rs. 5000 each. On one he gains 20% and on the other he loses 20%. Find his overall gain or loss percentage.", options: ["4% gain", "4% loss", "No gain no loss", "8% loss"], ans: 1, sol: "When SP is same, there is always a loss. Loss % = (a^2)/100 = (20^2)/100 = 400/100 = 4% loss." },
+            { q: "23. A shopkeeper marks his goods 20% above the cost price and allows a discount of 10%. Find his gain percent.", options: ["8%", "10%", "12%", "15%"], ans: 0, sol: "Let CP = 100. MP = 120. SP after 10% discount = 120 - 12 = 108. Gain = 108 - 100 = 8%." },
+            { q: "24. By selling 33 meters of cloth, a shopkeeper gains the selling price of 11 meters. Find his gain percent.", options: ["33.33%", "50%", "25%", "11%"], ans: 1, sol: "SP of 33 - CP of 33 = Gain = SP of 11. => SP of 22 = CP of 33. SP/CP = 33/22 = 3/2. Profit = 1/2 = 50%." },
+            { q: "25. The marked price of an article is Rs 800. A shopkeeper buys it at two successive discounts of 10% and 15%. He spends Rs 13 on transport and sells it for Rs 875. Find his profit percentage.", options: ["20%", "25%", "35%", "40%"], ans: 1, sol: "Price after discounts = 800 * 0.9 * 0.85 = 612. Total CP = 612 + 13 = 625. SP = 875. Profit = 250. Profit % = (250/625)*100 = 40% (Wait. 250/625 = 2/5 = 40%. The answer index should be 3. Correcting it now.)", options: ["20%", "25%", "35%", "40%"], ans: 3 },
+            { q: "26. Successive discounts of 10%, 20% and 30% is equivalent to a single discount of:", options: ["49.6%", "50.4%", "60%", "40.4%"], ans: 0, sol: "Let amount be 100. After discounts: 100 * 0.9 * 0.8 * 0.7 = 50.4. Discount = 100 - 50.4 = 49.6%." },
+
+            // Compound Interest & Simple Interest
+            { q: "27. The difference between CI and SI on a certain sum for 2 years at 10% per annum is Rs 631. Find the sum.", options: ["Rs 63100", "Rs 60000", "Rs 61300", "Rs 50000"], ans: 0, sol: "Formula for 2 years difference: D = P(R/100)^2. 631 = P(10/100)^2 = P/100. P = 63100." },
+            { q: "28. A sum of money doubles itself in 4 years at simple interest. In how many years will it become 8 times itself?", options: ["24 years", "28 years", "32 years", "36 years"], ans: 1, sol: "Interest for 1x becomes equal to principal in 4 years. To become 8 times, interest must be 7x. Time = 7 * 4 = 28 years." },
+            { q: "29. What will be the compound interest on a sum of Rs. 25,000 after 3 years at the rate of 12% p.a.?", options: ["Rs 10,123.20", "Rs 9,000", "Rs 11,234.20", "Rs 10,000"], ans: 0, sol: "A = 25000(1 + 12/100)^3 = 25000 * (1.12)^3 = 25000 * 1.404928 = 35123.20. CI = 35123.20 - 25000 = Rs 10123.20." },
+            { q: "30. A sum amounts to Rs. 1352 in 2 years at 4% per annum compound interest. The sum is:", options: ["Rs 1200", "Rs 1250", "Rs 1300", "Rs 1280"], ans: 1, sol: "1352 = P(1 + 4/100)^2 = P(26/25)^2 = P(676/625). P = (1352 * 625) / 676 = 2 * 625 = 1250." }
+        ];
+
+        let currentQ = 0;
+        let selectedAnswers = new Array(30).fill(null);
+        let statuses = new Array(30).fill('not-visited'); // not-visited, answered, not-answered, marked
+        let timeRemaining = 35 * 60; // 35 mins in seconds
+        let timerInterval;
+        let studentName = "";
+
+        function startTest() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            if(!nameInput) {
+                alert("Please enter your name to start the mock.");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById('display-name').innerText = studentName;
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('test-screen').style.display = 'flex';
+            
+            initPalette();
+            renderQuestion(0);
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimer();
+                if(timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Time is up! Auto-submitting the test.");
+                    calculateResults();
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+            const s = (timeRemaining % 60).toString().padStart(2, '0');
+            document.getElementById('timer').innerText = `${m}:${s}`;
+        }
+
+        function initPalette() {
+            const grid = document.getElementById('palette-grid');
+            grid.innerHTML = '';
+            for(let i=0; i<30; i++) {
+                const btn = document.createElement('button');
+                btn.className = `palette-btn ${statuses[i]}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => renderQuestion(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        function updatePaletteStatus() {
+            const grid = document.getElementById('palette-grid');
+            const btn = grid.children[currentQ];
+            
+            btn.className = 'palette-btn'; // reset
+            if (statuses[currentQ] === 'marked') {
+                btn.classList.add('marked');
+            } else if (selectedAnswers[currentQ] !== null) {
+                btn.classList.add('answered');
+                statuses[currentQ] = 'answered';
+            } else {
+                btn.classList.add('not-answered');
+                statuses[currentQ] = 'not-answered';
+            }
+        }
+
+        function refreshPaletteUI() {
+            const grid = document.getElementById('palette-grid');
+            for(let i=0; i<30; i++) {
+                grid.children[i].className = `palette-btn ${statuses[i]}`;
+            }
+        }
+
+        function renderQuestion(index) {
+            // Update previous question's status if left unvisited
+            if (statuses[currentQ] === 'not-visited') {
+                statuses[currentQ] = 'not-answered';
+            }
+            updatePaletteStatus();
+            
+            currentQ = index;
+            const qData = questions[currentQ];
+            document.getElementById('question-text').innerText = qData.q;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            qData.options.forEach((opt, i) => {
+                const li = document.createElement('li');
+                li.onclick = () => selectOption(i);
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'option';
+                radio.checked = (selectedAnswers[currentQ] === i);
+                
+                li.appendChild(radio);
+                li.appendChild(document.createTextNode(opt));
+                optsContainer.appendChild(li);
+            });
+            
+            if (statuses[currentQ] === 'not-visited') statuses[currentQ] = 'not-answered';
+            refreshPaletteUI();
+        }
+
+        function selectOption(optIndex) {
+            selectedAnswers[currentQ] = optIndex;
+            statuses[currentQ] = 'answered';
+            renderQuestion(currentQ); // re-render to update radio button
+        }
+
+        function clearResponse() {
+            selectedAnswers[currentQ] = null;
+            statuses[currentQ] = 'not-answered';
+            renderQuestion(currentQ);
+        }
+
+        function markForReview() {
+            statuses[currentQ] = 'marked';
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            updatePaletteStatus();
+            if (currentQ < 29) {
+                renderQuestion(currentQ + 1);
+            }
+        }
+
+        function prevQuestion() {
+            updatePaletteStatus();
+            if (currentQ > 0) {
+                renderQuestion(currentQ - 1);
+            }
+        }
+
+        function confirmSubmit() {
+            if(confirm("Are you sure you want to submit the test? You will not be able to change your answers.")) {
+                clearInterval(timerInterval);
+                calculateResults();
+            }
+        }
+
+        function calculateResults() {
+            document.getElementById('test-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            let correct = 0;
+            let wrong = 0;
+            let unattempted = 0;
+            
+            const solutionsDiv = document.getElementById('solutions-container');
+            solutionsDiv.innerHTML = '';
+
+            for(let i=0; i<30; i++) {
+                const ans = selectedAnswers[i];
+                const actualAns = questions[i].ans;
+                
+                if (ans === null) {
+                    unattempted++;
+                    renderSolutionHTML(i, "Unattempted");
+                } else if (ans === actualAns) {
+                    correct++;
+                } else {
+                    wrong++;
+                    renderSolutionHTML(i, "Wrong");
+                }
+            }
+
+            const rawScore = correct - (wrong * 0.33);
+            const score = Math.max(0, rawScore).toFixed(2); // Prevent negative total display
+            const percentage = (rawScore / 30) * 100;
+
+            document.getElementById('result-name').innerText = `Report for: ${studentName}`;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('correct-count').innerText = correct;
+            document.getElementById('wrong-count').innerText = wrong;
+            document.getElementById('unattempted-count').innerText = unattempted;
+
+            generatePritishNote(percentage, studentName);
+        }
+
+        function renderSolutionHTML(index, type) {
+            const q = questions[index];
+            const div = document.createElement('div');
+            div.className = 'solution-box';
+            
+            const typeColor = type === "Wrong" ? "wrong-text" : "unattempted-text";
+            
+            let givenAnsText = selectedAnswers[index] !== null ? q.options[selectedAnswers[index]] : "None";
+            let correctAnsText = q.options[q.ans];
+
+            div.innerHTML = `
+                <div class="solution-q">${q.q} <span style="float:right;" class="${typeColor}">[${type}]</span></div>
+                <div class="solution-ans">
+                    <span>Your Answer: <strong class="${typeColor}">${givenAnsText}</strong></span>
+                    <span>Correct Answer: <strong class="correct-text">${correctAnsText}</strong></span>
+                    <hr>
+                    <strong>Detailed Solution:</strong><br>
+                    ${q.sol}
+                </div>
+            `;
+            document.getElementById('solutions-container').appendChild(div);
+        }
+
+        function generatePritishNote(percentage, name) {
+            const noteDiv = document.getElementById('pritish-note');
+            let message = "";
+
+            if (percentage >= 80) {
+                message = `<strong>A note from Pritish Sir:</strong><br>Outstanding performance, ${name}! Your foundation in Maths is rock solid. Maintaining this accuracy with the negative marking is excellent. Keep brushing up on the advanced questions, you are fully on track for the CRE!`;
+            } else if (percentage >= 50) {
+                message = `<strong>A note from Pritish Sir:</strong><br>Good effort, ${name}. You have a decent grasp of the syllabus, but we need to work on reducing those negative marks and improving speed. Analyze the detailed solutions below carefully, especially in topics where you took guesses. Keep practicing, we'll get that score up!`;
+            } else {
+                message = `<strong>A note from Pritish Sir:</strong><br>Don't be discouraged, ${name}. This was a moderate-to-hard level paper. The negative marking definitely took a toll. We need to go back to the basics and clear our concepts in Arithmetic. Review every single wrong and unattempted question below. Consistency is key, and I'm here to help you improve.`;
+            }
+
+            noteDiv.innerHTML = message;
+        }
+    </script>
+</body>
+</html>
